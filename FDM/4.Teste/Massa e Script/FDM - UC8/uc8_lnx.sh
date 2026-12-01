@@ -57,15 +57,22 @@ gerar_cpf() {
   local IFS=''; echo "${d[*]}"
 }
 
-# Cria uma solicitação de cadastro (UC01), aprova (UC02) e devolve o id
+# Cria uma solicitação de cadastro (UC01), aprova (UC02) e devolve o id.
+# Os JSONs do script não têm acentos de propósito: no Git Bash do Windows,
+# o curl recebe os argumentos na página de código do Windows, e não em
+# UTF-8, e a API recusa o corpo com HTTP 400.
 criar_cliente() {
   local nome="$1" email="$2" r id
   r="$(curl -s -X POST "$API/solicitacoes-cadastro" -H 'Content-Type: application/json' -d "{
     \"nomeCompleto\":\"$nome\",\"email\":\"$email\",\"cpf\":\"$(gerar_cpf)\",
     \"telefone\":\"11987654321\",\"senha\":\"senhaSegura1\",
     \"enderecos\":[{\"cep\":\"01310100\",\"numero\":\"1000\",\"complemento\":\"Apto 12\",
-      \"bairro\":\"Bela Vista\",\"rua\":\"Avenida Paulista\",\"cidade\":\"São Paulo\"}]}")"
+      \"bairro\":\"Bela Vista\",\"rua\":\"Avenida Paulista\",\"cidade\":\"Sao Paulo\"}]}")"
   id="$(campo_num "$r" id)"
+  if [ -z "$id" ]; then
+    echo "Erro ao criar $nome: $r" >&2
+    return
+  fi
   curl -s -o /dev/null -X POST "$API/gestor/solicitacoes/$id/aprovar"
   echo "$id"
 }
