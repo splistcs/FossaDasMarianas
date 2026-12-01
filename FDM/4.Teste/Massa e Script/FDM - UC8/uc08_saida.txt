@@ -1,0 +1,52 @@
+=== PREPARO DO AMBIENTE DE TESTE ===
+Clientes A: 3 | B: 4 | C: 5
+SKU (preço 50.00): 6
+
+Veja o Roteiro de Teste (aba UC08) para mais detalhes
+[INICIO]
+
+=== Cenário 1 - Adicionar produto ao carrinho ===
+Esperado: HTTP 200, quantidade 2 e precoFinal 100
+Obtido:   HTTP 200 {"id":2,"quantidade":2,"precoFinal":100,"skuDto":{"id":6,"estoque":10,"preco":50,"especificacoes":{"tamanho":"M","cor":"preta"},"pesoGramas":200,"codigoUniversal":"UC08-17961016463819","alturaCm":2,"larguraCm":30,"comprimentoCm":40}}
+
+=== Cenário 2 - Alterar a quantidade no carrinho ===
+Esperado: HTTP 200, quantidade 1 e precoFinal 50
+Obtido:   HTTP 200 {"id":2,"quantidade":1,"precoFinal":50,"skuDto":{"id":6,"estoque":10,"preco":50,"especificacoes":{"tamanho":"M","cor":"preta"},"pesoGramas":200,"codigoUniversal":"UC08-17961016463819","alturaCm":2,"larguraCm":30,"comprimentoCm":40}}
+
+=== Cenário 3 - Adicionar com quantidade inválida ===
+Esperado: HTTP 400
+Obtido:   HTTP 400 
+
+=== Cenário 4 - Adicionar produto inexistente ===
+Esperado: HTTP 400
+Obtido:   HTTP 400 
+
+=== Cenário 5 - Remover produto do carrinho ===
+Esperado: HTTP 200; o carrinho do cliente B fica vazio
+Item incluído no carrinho do cliente B: 
+Obtido:   HTTP 404 {"timestamp":"2026-12-01T05:07:37.106Z","status":404,"error":"Not Found","trace":"org.springframework.web.servlet.resource.NoResourceFoundException: No static resource fdm/item for request '/fdm/item/'.\r\n\tat org.springframework.web.servlet.resource.ResourceHttpRequestHandler.handleRequest(ResourceHttpRequestHandler.java:527)\r\n\tat org.springframework.web.servlet.mvc.HttpRequestHandlerAdapter.handle(HttpRequestHandlerAdapter.java:50)\r\n\tat org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963)\r\n\tat org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)\r\n\tat org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1000)\r\n\tat org.springframework.web.servlet.FrameworkServlet.doDelete(FrameworkServlet.java:925)\r\n\tat jakarta.servlet.http.HttpServlet.service(HttpServlet.java:651)\r\n\tat org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:874)\r\n\tat jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)\r\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132)\r\n\tat org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59)\r\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\r\n\tat org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)\r\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\r\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\r\n\tat org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)\r\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\r\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\r\n\tat org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)\r\n\tat org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)\r\n\tat org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)\r\n\tat org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:165)\r\n\tat org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77)\r\n\tat org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:535)\r\n\tat org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)\r\n\tat org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86)\r\n\tat org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71)\r\n\tat org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347)\r\n\tat org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:406)\r\n\tat org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71)\r\n\tat org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1307)\r\n\tat org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2036)\r\n\tat org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74)\r\n\tat org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:949)\r\n\tat org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:483)\r\n\tat org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74)\r\n\tat java.base/java.lang.Thread.run(Thread.java:1474)\r\n","message":"No static resource fdm/item.","path":"/fdm/item/"}
+Conferência: {"id":4,"dataPedido":null,"valorTotal":null,"valorFrete":null,"idSessao":null,"statusPedido":"CARRINHO","itemPedido":[],"enderecoDto":null}
+
+=== Cenário 6 - Finalizar compra com carrinho vazio ===
+Esperado: HTTP 400
+Obtido:   HTTP 400 
+
+=== Cenário 7 - Finalizar compra ===
+Esperado: HTTP 200 com a URL da página de pagamento; pedido PENDENTE com valorTotal 50
+Obtido:   HTTP 200 http://localhost:8000/checkout/5d7b7b6c-e43d-4803-a65c-3c8226076faf
+Conferência: {"id":3,"dataPedido":null,"valorTotal":50,"valorFrete":null,"idSessao":null,"statusPedido":"PENDENTE","itemPedido":[{"id":2,"quantidade":1,"precoFinal":50,"skuDto":{"id":6,"estoque":10,"preco":50,"especificacoes":{"tamanho":"M","cor":"preta"},"pesoGramas":200,"codigoUniversal":"UC08-17961016463819","alturaCm":2,"larguraCm":30,"comprimentoCm":40}}],"enderecoDto":null}
+
+=== Cenário 8 - Pagamento confirmado ===
+Esperado: HTTP 200; pedido 3 PAGO, com dataPedido preenchida
+Obtido:   HTTP 200 
+Conferência: {"id":3,"dataPedido":"2026-12-01T02:07:44.73","valorTotal":50,"valorFrete":null,"idSessao":null,"statusPedido":"PAGO","itemPedido":[{"id":2,"quantidade":1,"precoFinal":50,"skuDto":{"id":6,"estoque":10,"preco":50,"especificacoes":{"tamanho":"M","cor":"preta"},"pesoGramas":200,"codigoUniversal":"UC08-17961016463819","alturaCm":2,"larguraCm":30,"comprimentoCm":40}}],"enderecoDto":null}
+
+=== Cenário 9 - Pagamento não concluído ===
+Esperado: o pedido do cliente C continua PENDENTE, sem dataPedido
+Obtido:   HTTP 200 {"id":2,"dataPedido":null,"valorTotal":50,"valorFrete":null,"idSessao":null,"statusPedido":"PENDENTE","itemPedido":[{"id":1,"quantidade":1,"precoFinal":50,"skuDto":{"id":6,"estoque":10,"preco":50,"especificacoes":{"tamanho":"M","cor":"preta"},"pesoGramas":200,"codigoUniversal":"UC08-17961016463819","alturaCm":2,"larguraCm":30,"comprimentoCm":40}}],"enderecoDto":null}
+
+=== Cenário 10 - Consultar meus pedidos ===
+Esperado: HTTP 200; lista com o pedido 3 PAGO
+Obtido:   HTTP 200 [{"id":3,"dataPedido":"2026-12-01T02:07:44.73","valorTotal":50,"valorFrete":null,"idSessao":null,"statusPedido":"PAGO","itemPedido":[{"id":2,"quantidade":1,"precoFinal":50,"skuDto":{"id":6,"estoque":10,"preco":50,"especificacoes":{"tamanho":"M","cor":"preta"},"pesoGramas":200,"codigoUniversal":"UC08-17961016463819","alturaCm":2,"larguraCm":30,"comprimentoCm":40}}],"enderecoDto":null}]
+
+[FIM]
